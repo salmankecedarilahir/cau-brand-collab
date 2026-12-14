@@ -76,18 +76,20 @@ export default function NewCampaignPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 max-w-2xl">
-      <div className="mb-6">
+    <div className="max-w-2xl mx-auto space-y-5">
+      <div className="space-y-2">
         <Link
           href="/dashboard/campaigns"
-          className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
+          className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-white border border-black/[0.06] text-xs font-medium text-[#4B5563] hover:text-[#111214] shadow-[0_1px_4px_rgba(17,18,20,0.03)] transition-colors"
         >
-          <ArrowLeft className="mr-1 h-4 w-4" />
-          Back to campaigns
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Kembali ke Campaigns
         </Link>
-        <h1 className="text-3xl font-bold">New Campaign</h1>
-        <p className="text-muted-foreground mt-2">
-          Bikin campaign baru untuk brand client. Setelah dibuat, lo bisa add video metrics.
+        <h1 className="text-[30px] font-medium tracking-tight text-[#111214] leading-tight">
+          New Campaign
+        </h1>
+        <p className="text-xs text-[#6B7280]">
+          Buat proyek campaign kolaborasi baru dan catat daftar deliverable video.
         </p>
       </div>
 

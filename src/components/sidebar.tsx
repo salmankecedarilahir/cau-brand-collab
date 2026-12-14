@@ -7,20 +7,19 @@ import { signOut, useSession } from "next-auth/react";
 import {
   Megaphone,
   Inbox,
-  Sparkles,
   LogOut,
   KeyRound,
   Database,
   Users,
   ClipboardList,
+  Plus,
+  ShieldCheck,
 } from "lucide-react";
 import type { Session } from "next-auth";
 import type { Role } from "@prisma/client";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { ChangePasswordDialog } from "@/components/dashboard/change-password-dialog";
-import { can, ROLE_BADGE_VARIANT, type Permission } from "@/lib/permissions";
+import { can, type Permission } from "@/lib/permissions";
 import { DEFAULT_LOGIN_REDIRECT } from "@/lib/safe-callback-url";
 
 interface BriefStats {
@@ -41,16 +40,20 @@ function initialsFromName(name: string | null | undefined): string {
   return parts.map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
 }
 
-function roleBadgeVariant(role: Role): "default" | "secondary" | "outline" {
-  return ROLE_BADGE_VARIANT[role] ?? "outline";
+function rolePillStyle(role: Role): string {
+  if (role === "ADMIN") return "bg-[#111214] text-white";
+  if (role === "EDITOR") return "bg-[#E4FA7A] text-[#111214]";
+  return "bg-[#EAEFF8] text-[#374151]";
 }
 
-export function Sidebar({
+export function DesktopShell({
   user,
   initialActiveBriefs,
+  children,
 }: {
   user: Session["user"];
   initialActiveBriefs?: number;
+  children: React.ReactNode;
 }) {
   const { data: liveSession } = useSession();
   const activeUser = liveSession?.user ?? user;
@@ -65,8 +68,6 @@ export function Sidebar({
     const prevPath = prevPathRef.current;
     prevPathRef.current = pathname;
 
-    // Jika nilai awal sudah dipasok oleh Server Layout, lewati fetch saat mount pertama.
-    // Refresh hanya ketika berpindah ke/dari halaman briefs tempat jumlah brief bisa berubah.
     const isInitialMount = prevPath === null;
     if (isInitialMount && initialActiveBriefs !== undefined) {
       return;
@@ -89,7 +90,6 @@ export function Sidebar({
         }
       })
       .catch((err: unknown) => {
-        // Silent: AbortError dari unmount/route-change atau network fail
         if (err instanceof DOMException && err.name === "AbortError") return;
       });
     return () => controller.abort();
@@ -109,7 +109,8 @@ export function Sidebar({
         });
     }
     window.addEventListener("briefs:updated", handleBriefsUpdated);
-    return () => window.removeEventListener("briefs:updated", handleBriefsUpdated);
+    return () =>
+      window.removeEventListener("briefs:updated", handleBriefsUpdated);
   }, []);
 
   const allNavItems: NavItem[] = [
@@ -120,8 +121,18 @@ export function Sidebar({
       badge: briefStats.active > 0 ? briefStats.active : undefined,
     },
     { label: "Campaigns", href: "/dashboard/campaigns", icon: Megaphone },
-    { label: "Master Data", href: "/dashboard/master", icon: Database, permission: "master:read" },
-    { label: "Users", href: "/dashboard/users", icon: Users, permission: "user:manage" },
+    {
+      label: "Master Data",
+      href: "/dashboard/master",
+      icon: Database,
+      permission: "master:read",
+    },
+    {
+      label: "Users",
+      href: "/dashboard/users",
+      icon: Users,
+      permission: "user:manage",
+    },
     { label: "Roadmap DSRM", href: "/dashboard/roadmap", icon: ClipboardList },
   ];
 
@@ -129,98 +140,188 @@ export function Sidebar({
     (item) => !item.permission || can(activeUser.role, item.permission)
   );
 
+  const canWriteBrief = can(activeUser.role, "brief:write");
+
   function isActive(href: string): boolean {
     return pathname === href || pathname.startsWith(href + "/");
   }
 
   return (
-    <aside className="w-64 shrink-0 border-r bg-background flex flex-col h-screen sticky top-0">
-      <div className="p-6 border-b">
-        <Link
-          href={DEFAULT_LOGIN_REDIRECT}
-          className="flex items-center gap-2"
-        >
-          <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center">
-            <Sparkles className="h-4 w-4 text-primary-foreground" />
-          </div>
-          <div>
-            <div className="font-bold text-sm">CAU Brand Collab</div>
-            <div className="text-xs text-muted-foreground">Fondasi Awal · DSRM</div>
-          </div>
-        </Link>
-      </div>
-
-      <nav className="flex-1 p-3 space-y-1">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = isActive(item.href);
-          return (
+    <div className="min-h-screen bg-[#F4F5F7] text-[#111214]">
+      <div className="max-w-[1440px] mx-auto px-7 py-5">
+        {/* Top Pill Utility Bar (Desktop Bento Shell) */}
+        <header className="flex items-center justify-between gap-4 mb-6">
+          {/* Left: Brand Mark + Pill Navigation Tabs */}
+          <div className="flex items-center gap-6 min-w-0">
             <Link
-              key={item.href}
-              href={item.href}
-              className={
-                "flex items-center justify-between gap-3 px-3 py-2 rounded-md text-sm transition " +
-                (active
-                  ? "bg-primary text-primary-foreground font-medium"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground")
-              }
+              href={DEFAULT_LOGIN_REDIRECT}
+              className="flex items-center gap-2.5 shrink-0 group"
+              title="CAU Brand Collaboration System"
             >
-              <div className="flex items-center gap-3">
-                <Icon className="h-4 w-4" />
-                <span>{item.label}</span>
+              <div className="size-10 rounded-2xl bg-[#111214] text-white flex items-center justify-center font-bold text-xs tracking-tight shadow-sm group-hover:scale-[1.03] transition-transform">
+                CAU
               </div>
-              {item.badge !== undefined && (
-                <span
-                  className={
-                    "text-xs font-semibold px-2 py-0.5 rounded-full " +
-                    (active
-                      ? "bg-primary-foreground/20 text-primary-foreground"
-                      : "bg-primary/10 text-primary")
-                  }
-                >
-                  {item.badge}
-                </span>
-              )}
             </Link>
-          );
-        })}
-      </nav>
 
-      <div className="border-t p-3 space-y-2">
-        <div className="flex items-center gap-3 px-1 pb-1">
-          <div className="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-semibold shrink-0">
-            {initialsFromName(activeUser.name)}
+            <nav
+              aria-label="Navigasi utama"
+              className="flex items-center gap-2 flex-wrap"
+            >
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={
+                      "inline-flex items-center gap-2 h-10 px-4 rounded-full text-[13px] font-medium transition-all " +
+                      (active
+                        ? "bg-[#111214] text-white shadow-[0_4px_14px_-4px_rgba(17,18,20,0.45)]"
+                        : "bg-white text-[#4B5563] border border-black/[0.05] hover:text-[#111214] hover:border-black/[0.12] shadow-[0_1px_4px_rgba(17,18,20,0.03)]")
+                    }
+                  >
+                    <Icon className="size-3.5 shrink-0" />
+                    <span>{item.label}</span>
+                    {item.badge !== undefined && (
+                      <span
+                        className={
+                          "inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold tabular-nums " +
+                          (active
+                            ? "bg-[#E4FA7A] text-[#111214]"
+                            : "bg-[#F4F5F7] text-[#111214]")
+                        }
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-medium truncate">{activeUser.name ?? "User"}</div>
-            <div className="mt-0.5">
-              <Badge variant={roleBadgeVariant(activeUser.role)} className="text-[10px]">
+
+          {/* Right: Team Role Avatars + Quick CTA + Utility Buttons + User Chip */}
+          <div className="flex items-center gap-3 shrink-0">
+            {/* Compact RBAC Team Indicator */}
+            <div
+              className="hidden xl:flex items-center -space-x-2"
+              title="Sistem RBAC: Admin, Editor, Viewer"
+            >
+              <span className="size-8 rounded-full bg-[#EAEFF8] border-2 border-[#F4F5F7] text-[10px] font-bold text-[#111214] flex items-center justify-center">
+                AD
+              </span>
+              <span className="size-8 rounded-full bg-[#CFE7D9] border-2 border-[#F4F5F7] text-[10px] font-bold text-[#111214] flex items-center justify-center">
+                ED
+              </span>
+              <span className="size-8 rounded-full bg-[#E4FA7A] border-2 border-[#F4F5F7] text-[10px] font-bold text-[#111214] flex items-center justify-center">
+                VW
+              </span>
+              <span className="size-8 rounded-full bg-[#111214] border-2 border-[#F4F5F7] text-[10px] font-semibold text-white flex items-center justify-center">
+                3R
+              </span>
+            </div>
+
+            {canWriteBrief && (
+              <Link
+                href="/dashboard/briefs/new"
+                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white border border-black/[0.06] text-[13px] font-medium text-[#111214] hover:bg-[#111214] hover:text-white transition-colors shadow-[0_1px_4px_rgba(17,18,20,0.04)]"
+              >
+                <Plus className="size-3.5" />
+                <span>New Brief</span>
+              </Link>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setPwDialogOpen(true)}
+              title="Ganti Password"
+              aria-label="Ganti Password"
+              className="size-10 rounded-full bg-white border border-black/[0.06] text-[#4B5563] hover:text-[#111214] hover:border-black/[0.15] flex items-center justify-center transition-colors shadow-[0_1px_4px_rgba(17,18,20,0.03)] cursor-pointer"
+            >
+              <KeyRound className="size-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => signOut({ callbackUrl: "/login" })}
+              title="Logout"
+              aria-label="Logout"
+              className="size-10 rounded-full bg-white border border-black/[0.06] text-[#4B5563] hover:text-red-600 hover:border-red-200 flex items-center justify-center transition-colors shadow-[0_1px_4px_rgba(17,18,20,0.03)] cursor-pointer"
+            >
+              <LogOut className="size-4" />
+            </button>
+
+            <div className="flex items-center gap-2.5 h-10 pl-1.5 pr-3 rounded-full bg-white border border-black/[0.06] shadow-[0_1px_4px_rgba(17,18,20,0.03)]">
+              <div className="size-7 rounded-full bg-[#111214] text-white flex items-center justify-center text-[11px] font-semibold">
+                {initialsFromName(activeUser.name)}
+              </div>
+              <span className="text-xs font-medium text-[#111214] max-w-[110px] truncate">
+                {activeUser.name ?? "User"}
+              </span>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide ${rolePillStyle(activeUser.role)}`}
+              >
                 {activeUser.role}
-              </Badge>
+              </span>
             </div>
           </div>
+        </header>
+
+        {/* Body: Slim Floating Left Icon Rail + Main Bento Canvas */}
+        <div className="flex items-start gap-6">
+          <aside
+            aria-label="Pintasan modul"
+            className="w-12 shrink-0 sticky top-6 flex flex-col justify-between min-h-[calc(100vh-132px)]"
+          >
+            <div className="flex flex-col items-center gap-2.5">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    title={item.label}
+                    aria-label={item.label}
+                    className={
+                      "relative size-11 rounded-full flex items-center justify-center transition-all " +
+                      (active
+                        ? "bg-[#111214] text-white shadow-[0_6px_16px_-4px_rgba(17,18,20,0.45)]"
+                        : "bg-white text-[#6B7280] border border-black/[0.05] hover:text-[#111214] hover:border-black/[0.15] shadow-[0_1px_6px_rgba(17,18,20,0.04)]")
+                    }
+                  >
+                    <Icon className="size-[18px]" />
+                    {item.badge !== undefined && !active && (
+                      <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-[#E4FA7A] border-2 border-[#F4F5F7]" />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col items-center gap-2.5 pt-6">
+              <Link
+                href="/dashboard/roadmap"
+                title="Status Fondasi & Roadmap DSRM"
+                aria-label="Status Fondasi & Roadmap DSRM"
+                className="size-11 rounded-full bg-white text-[#6B7280] border border-black/[0.05] hover:text-[#111214] hover:border-black/[0.15] flex items-center justify-center transition-colors shadow-[0_1px_6px_rgba(17,18,20,0.04)]"
+              >
+                <ShieldCheck className="size-[18px]" />
+              </Link>
+            </div>
+          </aside>
+
+          <main className="flex-1 min-w-0 pb-10">{children}</main>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full justify-start"
-          onClick={() => setPwDialogOpen(true)}
-        >
-          <KeyRound className="size-3.5" />
-          Ganti Password
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full justify-start"
-          onClick={() => signOut({ callbackUrl: "/login" })}
-        >
-          <LogOut className="size-3.5" />
-          Logout
-        </Button>
       </div>
 
-      <ChangePasswordDialog open={pwDialogOpen} onOpenChange={setPwDialogOpen} />
-    </aside>
+      <ChangePasswordDialog
+        open={pwDialogOpen}
+        onOpenChange={setPwDialogOpen}
+      />
+    </div>
   );
 }
+
+export const Sidebar = DesktopShell;

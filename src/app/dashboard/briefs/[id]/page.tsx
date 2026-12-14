@@ -249,13 +249,13 @@ export default function BriefDetailPage({
     !!brief.endDate;
 
   return (
-    <div className="container mx-auto py-8 max-w-3xl">
+    <div className="max-w-4xl mx-auto space-y-5">
       <Link
         href="/dashboard/briefs"
-        className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4"
+        className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-white border border-black/[0.06] text-xs font-medium text-[#4B5563] hover:text-[#111214] shadow-[0_1px_4px_rgba(17,18,20,0.03)] transition-colors"
       >
-        <ArrowLeft className="mr-1 h-4 w-4" />
-        Back to briefs
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Kembali ke Briefs
       </Link>
 
       <Card className="mb-6">

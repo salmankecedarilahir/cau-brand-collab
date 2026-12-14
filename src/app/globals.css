@@ -39,6 +39,11 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-bento-canvas: var(--bento-canvas);
+  --color-bento-lime: var(--bento-lime);
+  --color-bento-mint: var(--bento-mint);
+  --color-bento-ice: var(--bento-ice);
+  --color-bento-teal: var(--bento-teal);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -49,38 +54,45 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #F4F5F7;
+  --foreground: #111214;
+  --card: #FFFFFF;
+  --card-foreground: #111214;
+  --popover: #FFFFFF;
+  --popover-foreground: #111214;
+  --primary: #111214;
+  --primary-foreground: #FFFFFF;
+  --secondary: #ECEEF2;
+  --secondary-foreground: #111214;
+  --muted: #EFF1F4;
+  --muted-foreground: #6B7280;
+  --accent: #ECEEF2;
+  --accent-foreground: #111214;
+  --destructive: #DC2626;
+  --border: rgba(17, 18, 20, 0.08);
+  --input: rgba(17, 18, 20, 0.12);
+  --ring: rgba(17, 18, 20, 0.25);
+  --chart-1: #E4FA7A;
+  --chart-2: #89D3D6;
+  --chart-3: #CFE7D9;
+  --chart-4: #EAEFF8;
+  --chart-5: #111214;
+  --radius: 0.75rem;
+  --sidebar: #F4F5F7;
+  --sidebar-foreground: #111214;
+  --sidebar-primary: #111214;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FFFFFF;
+  --sidebar-accent-foreground: #111214;
+  --sidebar-border: rgba(17, 18, 20, 0.06);
+  --sidebar-ring: rgba(17, 18, 20, 0.2);
+
+  /* Bento SaaS Accent Tokens (Reference Palette) */
+  --bento-canvas: #F4F5F7;
+  --bento-lime: #E4FA7A;
+  --bento-mint: #CFE7D9;
+  --bento-ice: #EAEFF8;
+  --bento-teal: #89D3D6;
 }
 
 .dark {
@@ -122,9 +134,18 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-[#F4F5F7] text-[#111214];
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .bento-card {
+    @apply rounded-[24px] bg-white border border-black/[0.05] shadow-[0_2px_16px_-6px_rgba(17,18,20,0.06)];
+  }
+  .bento-pill {
+    @apply rounded-full border border-black/[0.06] bg-white shadow-[0_1px_4px_rgba(17,18,20,0.04)];
   }
 }

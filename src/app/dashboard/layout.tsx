@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getRequestSession } from "@/lib/page-auth";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { Sidebar } from "@/components/sidebar";
+import { DesktopShell } from "@/components/sidebar";
 import { Providers } from "@/components/providers";
 import { ForceChangePasswordGuard } from "@/components/dashboard/force-change-password-guard";
 
@@ -41,13 +41,12 @@ export default async function DashboardLayout({
 
   return (
     <Providers session={session}>
-      <div className="flex min-h-screen">
-        <Sidebar
-          user={session.user}
-          initialActiveBriefs={initialActiveBriefs}
-        />
-        <main className="flex-1 overflow-x-hidden">{children}</main>
-      </div>
+      <DesktopShell
+        user={session.user}
+        initialActiveBriefs={initialActiveBriefs}
+      >
+        {children}
+      </DesktopShell>
     </Providers>
   );
 }

@@ -409,69 +409,81 @@ export function UsersManagementClient({
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-6 max-w-6xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Users className="h-6 w-6 text-primary" />
-            Manajemen User
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-xs text-[#6B7280]">
+            <Users className="size-3.5" />
+            <span>CAU Workspace</span>
+            <span className="text-[#9CA3AF]">→</span>
+            <span className="font-medium text-[#111214]">Manajemen User</span>
+          </div>
+          <h1 className="text-[32px] font-medium tracking-tight text-[#111214] leading-tight">
+            Manajemen User &amp; RBAC
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs text-[#6B7280]">
             Kelola akun dashboard, role otorisasi, reset password, dan pencabutan
             sesi aktif (berlaku maksimal 1 menit).
           </p>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button
+          onClick={openCreateDialog}
+          className="h-10 px-5 rounded-full bg-[#111214] text-white hover:bg-[#111214]/90 text-xs font-medium cursor-pointer"
+        >
           <Plus className="h-4 w-4 mr-1.5" />
           Tambah User
         </Button>
       </div>
 
-      {/* Ringkasan */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Ringkasan Bento KPIs */}
+      <div className="grid grid-cols-4 gap-4">
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+          <CardHeader className="pb-1">
+            <CardTitle className="text-xs font-medium text-[#6B7280]">
               Total Akun
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.total}</div>
+            <div className="text-3xl font-semibold tracking-tight tabular-nums text-[#111214]">
+              {stats.total}
+            </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+        <Card className="bg-[#CFE7D9] border-black/[0.05]">
+          <CardHeader className="pb-1">
+            <CardTitle className="text-xs font-medium text-[#14532D]">
               Akun Aktif
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-600">
+            <div className="text-3xl font-semibold tracking-tight tabular-nums text-[#111214]">
               {stats.active}
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+        <Card className="bg-[#EAEFF8] border-black/[0.05]">
+          <CardHeader className="pb-1">
+            <CardTitle className="text-xs font-medium text-[#374151]">
               ADMIN Aktif
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold flex items-center gap-2">
+            <div className="text-3xl font-semibold tracking-tight tabular-nums flex items-center gap-2 text-[#111214]">
               {stats.activeAdmins}
-              <ShieldCheck className="h-4 w-4 text-primary" />
+              <span className="size-7 rounded-full bg-[#E4FA7A] flex items-center justify-center">
+                <ShieldCheck className="h-4 w-4 text-[#111214]" />
+              </span>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+          <CardHeader className="pb-1">
+            <CardTitle className="text-xs font-medium text-[#6B7280]">
               Nonaktif
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-muted-foreground">
+            <div className="text-3xl font-semibold tracking-tight tabular-nums text-[#6B7280]">
               {stats.inactive}
             </div>
           </CardContent>

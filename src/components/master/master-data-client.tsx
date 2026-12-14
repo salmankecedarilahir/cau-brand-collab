@@ -573,28 +573,33 @@ export function MasterDataClient({
   }
 
   return (
-    <div className="container mx-auto py-8 px-6 max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2.5">
-            <Database className="h-7 w-7 text-primary" />
-            Master Data
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-xs text-[#6B7280]">
+            <Database className="size-3.5" />
+            <span>CAU Workspace</span>
+            <span className="text-[#9CA3AF]">→</span>
+            <span className="font-medium text-[#111214]">Master Data</span>
+          </div>
+          <h1 className="text-[32px] font-medium tracking-tight text-[#111214] leading-tight">
+            Master Data Kolaborasi
           </h1>
-          <p className="text-muted-foreground mt-1 text-sm">
+          <p className="text-[#6B7280] text-xs">
             Kelola data referensi brand, staf, paket, sumber lead, dan peran tim secara terpusat.
           </p>
         </div>
 
         {!canWrite && (
-          <Badge variant="outline" className="gap-1.5 py-1.5 px-3 text-xs">
-            <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
+          <Badge variant="outline" className="gap-1.5 py-1.5 px-3.5 rounded-full bg-[#EAEFF8] border-black/[0.06] text-xs font-medium text-[#111214]">
+            <ShieldAlert className="h-3.5 w-3.5 text-amber-700" />
             Mode Read-Only ({role})
           </Badge>
         )}
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b pb-3">
+      {/* Bento Pill Tabs */}
+      <div className="flex flex-wrap gap-2">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = tab.key === activeTab;
@@ -610,13 +615,13 @@ export function MasterDataClient({
                 setSearch("");
               }}
               className={
-                "inline-flex items-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition " +
+                "inline-flex items-center gap-2 rounded-full h-10 px-4 text-xs font-medium transition-all cursor-pointer " +
                 (active
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground")
+                  ? "bg-[#111214] text-white shadow-sm"
+                  : "bg-white text-[#4B5563] border border-black/[0.06] hover:text-[#111214]")
               }
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-3.5 w-3.5" />
               {tab.label}
             </button>
           );
