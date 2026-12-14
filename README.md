@@ -37,6 +37,16 @@ Analitik TikTok, analisis *engagement* otomatis, rekomendasi konten, *scraping*,
 
 ## Menjalankan Secara Lokal
 
+### Cara Tercepat (Windows — 1 Klik, 100% Offline)
+Cukup klik dua kali **`MULAI_DEMO.bat`** atau jalankan di PowerShell:
+```powershell
+cd C:\Games\cau-brand-collab
+.\start-demo.ps1
+```
+Script otomatis menyalakan PostgreSQL 17 lokal (`.pgdata` pada port `5435`), menjalankan `pnpm dev`, dan membuka `http://localhost:3000`. Untuk mematikan database lokal selesai demo, jalankan `.\stop-demo.ps1`.
+
+### Cara Manual (PostgreSQL Lokal / Docker)
+
 1. Salin `.env.example` menjadi `.env` dan sesuaikan `DATABASE_URL` ke PostgreSQL lokal Anda.
 2. Buat database lokal `cau_brand_collab` di PostgreSQL.
 3. Instal dependensi, dorong skema, dan isi **data dummy anonim**:

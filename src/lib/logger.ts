@@ -16,7 +16,7 @@ export const logger = pino({
         }
       : undefined,
   base: {
-    app: "tiktok-analytics",
+    app: "cau-brand-collab",
     env: env.NODE_ENV,
   },
 });

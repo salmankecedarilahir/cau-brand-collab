@@ -48,3 +48,7 @@ data/
 
 # local Claude settings
 .claude/settings.local.json
+
+# local self-contained demo Postgres data
+.pgdata/
+pg.log
