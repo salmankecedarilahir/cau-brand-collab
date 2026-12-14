@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: cau-brand-collab-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cau
+      POSTGRES_PASSWORD: cau_dev_password
+      POSTGRES_DB: cau_brand_collab
+    ports:
+      - "5435:5432"
+    volumes:
+      - cau_pg_data:/var/lib/postgresql/data
+
+volumes:
+  cau_pg_data:

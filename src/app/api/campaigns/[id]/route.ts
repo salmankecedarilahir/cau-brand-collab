@@ -1,0 +1,95 @@
+import { NextRequest, NextResponse } from "next/server";
+
+import { prisma } from "@/lib/prisma";
+import { createLogger } from "@/lib/logger";
+import { withAuth } from "@/lib/authz";
+import { uuidSchema } from "@/lib/master-data-server";
+
+const log = createLogger({ module: "api/campaigns/[id]" });
+
+export const GET = withAuth<{ id: string }>(
+  "campaign:read",
+  async (_req: NextRequest, { params }) => {
+    const { id } = await params;
+    uuidSchema.parse(id);
+
+    const campaign = await prisma.campaign.findUnique({
+      where: { id },
+      include: {
+        brand: { select: { id: true, name: true, logoUrl: true, isActive: true } },
+        package: { select: { id: true, name: true, isActive: true } },
+        brief: {
+          select: {
+            id: true,
+            brand: { select: { name: true } },
+            status: true,
+            inquiryDate: true,
+          },
+        },
+        videos: {
+          orderBy: { postedAt: "desc" },
+        },
+      },
+    });
+
+    if (!campaign) {
+      return NextResponse.json({ error: "Campaign not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      campaign: {
+        ...campaign,
+        brandName: campaign.brand.name,
+        brandLogoUrl: campaign.brand.logoUrl ?? campaign.brandLogoUrl,
+        packageType: campaign.package?.name ?? null,
+        brief: campaign.brief
+          ? {
+              id: campaign.brief.id,
+              brandName: campaign.brief.brand.name,
+              status: campaign.brief.status,
+              inquiryDate: campaign.brief.inquiryDate,
+            }
+          : null,
+        startDate: campaign.startDate.toISOString(),
+        endDate: campaign.endDate.toISOString(),
+        createdAt: campaign.createdAt.toISOString(),
+        updatedAt: campaign.updatedAt.toISOString(),
+        videos: campaign.videos.map((v) => ({
+          ...v,
+          views: Number(v.views),
+          likes: Number(v.likes),
+          comments: Number(v.comments),
+          shares: Number(v.shares),
+          saves: Number(v.saves),
+          postedAt: v.postedAt.toISOString(),
+          createdAt: v.createdAt.toISOString(),
+        })),
+      },
+    });
+  },
+  { log, errorMessage: "Failed to get campaign" }
+);
+
+export const DELETE = withAuth<{ id: string }>(
+  "campaign:delete",
+  async (_req: NextRequest, { params }) => {
+    const { id } = await params;
+    uuidSchema.parse(id);
+
+    const campaign = await prisma.campaign.findUnique({
+      where: { id },
+      select: { id: true, brand: { select: { name: true } } },
+    });
+
+    if (!campaign) {
+      return NextResponse.json({ error: "Campaign not found" }, { status: 404 });
+    }
+
+    await prisma.campaign.delete({ where: { id } });
+
+    log.info({ id, brand: campaign.brand.name }, "Deleted campaign");
+
+    return NextResponse.json({ success: true });
+  },
+  { log, errorMessage: "Failed to delete campaign", notFoundMessage: "Campaign not found" }
+);

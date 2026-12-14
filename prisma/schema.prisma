@@ -1,0 +1,274 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BriefStatus {
+  INQUIRY
+  NEGOTIATING
+  CONFIRMED
+  ACTIVE
+  DONE
+  ARCHIVED
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum StaffType {
+  INTERNAL
+  EXTERNAL
+}
+
+/// Akun pengguna internal untuk autentikasi dan RBAC (ADMIN, EDITOR, VIEWER).
+model User {
+  id                 String   @id @default(uuid()) @db.Uuid
+  email              String   @unique
+  name               String
+  passwordHash       String   @map("password_hash")
+  role               Role     @default(VIEWER)
+  isActive           Boolean  @default(true) @map("is_active")
+  tokenVersion       Int      @default(0) @map("token_version")
+  mustChangePassword Boolean  @default(false) @map("must_change_password")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  staff Staff?
+
+  @@index([isActive])
+  @@map("users")
+}
+
+/// Master data staf / anggota tim kolaborasi.
+model Staff {
+  id             String    @id @default(uuid()) @db.Uuid
+  name           String
+  normalizedName String    @unique @map("normalized_name")
+  nickname       String?
+  email          String?
+  phone          String?
+  type           StaffType @default(INTERNAL)
+  isActive       Boolean   @default(true) @map("is_active")
+
+  userId String? @unique @map("user_id") @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  briefAssignments BriefAssignee[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@index([type])
+  @@map("staff")
+}
+
+/// Master data brand klien kolaborasi.
+model Brand {
+  id             String  @id @default(uuid()) @db.Uuid
+  name           String
+  normalizedName String  @unique @map("normalized_name")
+  logoUrl        String? @map("logo_url")
+  industry       String?
+  notes          String? @db.Text
+  isActive       Boolean @default(true) @map("is_active")
+
+  contacts  BrandContact[]
+  briefs    Brief[]
+  campaigns Campaign[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("brands")
+}
+
+/// Kontak PIC dari pihak Brand.
+model BrandContact {
+  id             String  @id @default(uuid()) @db.Uuid
+  brandId        String  @map("brand_id") @db.Uuid
+  brand          Brand   @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  name           String
+  normalizedName String  @map("normalized_name")
+  position       String?
+  phone          String?
+  email          String?
+  isPrimary      Boolean @default(false) @map("is_primary")
+  isActive       Boolean @default(true) @map("is_active")
+
+  briefs Brief[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([brandId, normalizedName])
+  @@index([brandId])
+  @@index([isActive])
+  @@map("brand_contacts")
+}
+
+/// Master data paket kerja sama kolaborasi brand.
+model Package {
+  id                    String  @id @default(uuid()) @db.Uuid
+  name                  String
+  normalizedName        String  @unique @map("normalized_name")
+  basePrice             BigInt? @map("base_price")
+  defaultDeliverables   String? @map("default_deliverables") @db.Text
+  defaultViewsGuarantee Int?    @map("default_views_guarantee")
+  description           String? @db.Text
+  isActive              Boolean @default(true) @map("is_active")
+
+  briefs    Brief[]
+  campaigns Campaign[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("packages")
+}
+
+/// Master data sumber lead / kanal masuknya permintaan brand.
+model LeadSource {
+  id             String  @id @default(uuid()) @db.Uuid
+  name           String
+  normalizedName String  @unique @map("normalized_name")
+  description    String? @db.Text
+  isActive       Boolean @default(true) @map("is_active")
+
+  briefs Brief[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("lead_sources")
+}
+
+/// Master data peran kerja operasional tim (terpisah dari Role otorisasi).
+model TeamRole {
+  id             String  @id @default(uuid()) @db.Uuid
+  name           String
+  normalizedName String  @unique @map("normalized_name")
+  description    String? @db.Text
+  isActive       Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@map("team_roles")
+}
+
+/// Brief kolaborasi brand beserta siklus statusnya.
+model Brief {
+  id             String      @id @default(uuid()) @db.Uuid
+  inquiryDate    DateTime
+  status         BriefStatus @default(INQUIRY)
+  campaignName   String?
+  description    String?
+  customPrice    Int?
+  deliverables   String?
+  startDate      DateTime?
+  endDate        DateTime?
+  viewsGuarantee Int?
+  requirements   String?
+  internalNotes  String?
+  brandNotes     String?
+
+  brandId        String        @map("brand_id") @db.Uuid
+  brand          Brand         @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  brandContactId String?       @map("brand_contact_id") @db.Uuid
+  contact        BrandContact? @relation(fields: [brandContactId], references: [id], onDelete: Restrict)
+  leadSourceId   String?       @map("lead_source_id") @db.Uuid
+  leadSource     LeadSource?   @relation(fields: [leadSourceId], references: [id], onDelete: Restrict)
+  packageId      String?       @map("package_id") @db.Uuid
+  package        Package?      @relation(fields: [packageId], references: [id], onDelete: Restrict)
+
+  assignees BriefAssignee[]
+
+  campaignId String?   @unique @db.Uuid
+  campaign   Campaign? @relation(fields: [campaignId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([brandId])
+  @@index([brandContactId])
+  @@index([leadSourceId])
+  @@index([packageId])
+  @@map("briefs")
+}
+
+/// Relasi many-to-many Brief <-> Staff.
+model BriefAssignee {
+  briefId   String   @map("brief_id") @db.Uuid
+  staffId   String   @map("staff_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  brief Brief @relation(fields: [briefId], references: [id], onDelete: Cascade)
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Restrict)
+
+  @@id([briefId, staffId])
+  @@index([staffId])
+  @@map("brief_assignees")
+}
+
+/// Kampanye kolaborasi brand hasil konversi brief atau input langsung.
+model Campaign {
+  id           String   @id @default(uuid()) @db.Uuid
+  brandLogoUrl String?  @map("brand_logo_url")
+  campaignName String   @map("campaign_name")
+  startDate    DateTime @map("start_date")
+  endDate      DateTime @map("end_date")
+  notes        String?  @db.Text
+
+  brandId   String   @map("brand_id") @db.Uuid
+  brand     Brand    @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  packageId String?  @map("package_id") @db.Uuid
+  package   Package? @relation(fields: [packageId], references: [id], onDelete: Restrict)
+
+  videos CampaignVideo[]
+  brief  Brief?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt(sort: Desc)])
+  @@index([brandId])
+  @@index([packageId])
+  @@map("campaigns")
+}
+
+/// Video luaran kolaborasi untuk suatu kampanye.
+model CampaignVideo {
+  id         String   @id @default(uuid()) @db.Uuid
+  campaignId String   @map("campaign_id") @db.Uuid
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  videoTitle      String   @map("video_title")
+  videoUrl        String?  @map("video_url")
+  postedAt        DateTime @map("posted_at")
+  durationSeconds Int?     @map("duration_seconds")
+  views           BigInt
+  likes           BigInt
+  comments        BigInt
+  shares          BigInt
+  saves           BigInt   @default(0)
+  watchTimeAvgSec Float?   @map("watch_time_avg_sec")
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([campaignId])
+  @@map("campaign_videos")
+}
