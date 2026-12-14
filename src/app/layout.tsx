@@ -11,9 +11,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "CAU Brand Collaboration System",
+  title: "CAU Brand Collaboration",
   description:
-    "Fondasi awal Sistem Informasi Manajemen Kolaborasi Brand Berbasis Web pada Circle Anak UPN (DSRM)",
+    "Sistem Informasi Manajemen Kolaborasi Brand — Circle Anak UPN",
 };
 
 export default function RootLayout({

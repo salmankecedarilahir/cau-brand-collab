@@ -12,10 +12,10 @@ async function main() {
   // 1. Demo Users (3 RBAC roles: ADMIN, EDITOR, VIEWER)
   const adminUser = await prisma.user.upsert({
     where: { email: "admin@cau.local" },
-    update: { name: "R2 — Team Manager (Admin)", role: Role.ADMIN, isActive: true, mustChangePassword: false },
+    update: { name: "Team Manager", role: Role.ADMIN, isActive: true, mustChangePassword: false },
     create: {
       email: "admin@cau.local",
-      name: "R2 — Team Manager (Admin)",
+      name: "Team Manager",
       passwordHash,
       role: Role.ADMIN,
       isActive: true,
@@ -25,10 +25,10 @@ async function main() {
 
   const editorUser = await prisma.user.upsert({
     where: { email: "editor@cau.local" },
-    update: { name: "R1 — Co-Founder & Talent (Editor)", role: Role.EDITOR, isActive: true, mustChangePassword: false },
+    update: { name: "Co-Founder & Talent", role: Role.EDITOR, isActive: true, mustChangePassword: false },
     create: {
       email: "editor@cau.local",
-      name: "R1 — Co-Founder & Talent (Editor)",
+      name: "Co-Founder & Talent",
       passwordHash,
       role: Role.EDITOR,
       isActive: true,
@@ -38,10 +38,10 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: "viewer@cau.local" },
-    update: { name: "Anggota CAU (Viewer)", role: Role.VIEWER, isActive: true, mustChangePassword: false },
+    update: { name: "Anggota Tim", role: Role.VIEWER, isActive: true, mustChangePassword: false },
     create: {
       email: "viewer@cau.local",
-      name: "Anggota CAU (Viewer)",
+      name: "Anggota Tim",
       passwordHash,
       role: Role.VIEWER,
       isActive: true,

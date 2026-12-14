@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
 import { usePermission } from "@/hooks/use-permission";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -19,11 +18,9 @@ import {
   Archive as ArchiveIcon,
   CircleCheck,
   Search,
-  ShieldCheck,
-  Lock,
-  Sparkles,
   FolderKanban,
   UserCheck,
+  Wallet,
 } from "lucide-react";
 import { notifyBriefsUpdated } from "@/lib/client-cache";
 
@@ -115,7 +112,6 @@ export function BriefsClient({
 }: {
   initialBriefs?: BriefItem[];
 }) {
-  const { data: session } = useSession();
   const canWrite = usePermission("brief:write");
   const canDelete = usePermission("brief:delete");
   const canReadSensitive = usePermission("brief:readSensitive");
@@ -256,7 +252,8 @@ export function BriefsClient({
     return map;
   }, [filteredBriefs]);
 
-  const activeRole = session?.user?.role ?? "VIEWER";
+  const inProgressCount =
+    allGrouped.NEGOTIATING.length + allGrouped.CONFIRMED.length;
 
   return (
     <div className="space-y-6">
@@ -267,10 +264,10 @@ export function BriefsClient({
             <FolderKanban className="size-3.5" />
             <span>CAU Workspace</span>
             <span className="text-[#9CA3AF]">→</span>
-            <span className="font-medium text-[#111214]">Brief Tracker</span>
+            <span className="font-medium text-[#111214]">Briefs</span>
           </div>
           <h1 className="text-[32px] font-medium tracking-tight text-[#111214] leading-tight">
-            Brand Collaboration Dashboard
+            Brief Tracker
           </h1>
         </div>
 
@@ -297,48 +294,37 @@ export function BriefsClient({
         </div>
       </div>
 
-      {/* Top 3-Column Bento Summary Row (Reference 174932.jpg Architecture — 100% Real DB Data) */}
+      {/* Top 3-Column Bento Summary Row */}
       <div className="grid grid-cols-12 gap-5 items-stretch">
-        {/* Col 1 (3 cols): Ice-Lavender Workspace & RBAC Feature Card */}
+        {/* Col 1 (3 cols): Ice-Lavender Pipeline Summary Card */}
         <div className="col-span-3 rounded-[26px] bg-[#EAEFF8] border border-black/[0.05] p-6 flex flex-col justify-between shadow-[0_2px_16px_-6px_rgba(17,18,20,0.05)]">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-[#111214]">
-                RBAC Workspace
+                Ringkasan Pipeline
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#E4FA7A] px-2.5 py-0.5 text-[11px] font-semibold text-[#111214]">
-                <Sparkles className="size-3" />
-                {activeRole}
+              <span className="inline-flex items-center rounded-full bg-[#E4FA7A] px-2.5 py-0.5 text-[11px] font-semibold text-[#111214] tabular-nums">
+                {totalActive} aktif
               </span>
             </div>
 
             <div className="rounded-2xl bg-white/75 border border-black/[0.04] p-4 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#6B7280]">Deal Aktif</span>
+                <span className="text-[#6B7280]">Inquiry Masuk</span>
                 <span className="font-semibold text-[#111214] tabular-nums">
-                  {totalActive} brief
+                  {allGrouped.INQUIRY.length} brief
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#6B7280]">Selesai (Done)</span>
+                <span className="text-[#6B7280]">Negosiasi &amp; Deal</span>
                 <span className="font-semibold text-[#111214] tabular-nums">
-                  {doneCount} brief
+                  {inProgressCount} brief
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs pt-1 border-t border-black/[0.05]">
-                <span className="text-[#6B7280]">Data Harga</span>
-                <span className="inline-flex items-center gap-1 font-medium text-[#111214]">
-                  {canReadSensitive ? (
-                    <>
-                      <ShieldCheck className="size-3.5 text-emerald-700" />
-                      Terbuka
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="size-3.5 text-amber-700" />
-                      Diredaksi
-                    </>
-                  )}
+                <span className="text-[#6B7280]">Selesai (Done)</span>
+                <span className="font-semibold text-[#111214] tabular-nums">
+                  {doneCount} brief
                 </span>
               </div>
             </div>
@@ -346,10 +332,10 @@ export function BriefsClient({
 
           <div className="pt-5">
             <Link
-              href="/dashboard/roadmap"
+              href="/dashboard/campaigns"
               className="group flex items-center justify-between w-full h-11 pl-4 pr-1.5 rounded-full bg-white border border-black/[0.05] text-xs font-medium text-[#111214] hover:border-[#111214]/25 transition-colors shadow-xs"
             >
-              <span>Roadmap DSRM</span>
+              <span>Kelola Campaigns</span>
               <span className="size-8 rounded-full bg-[#111214] text-white flex items-center justify-center group-hover:scale-105 transition-transform">
                 <ArrowUpRight className="size-4" />
               </span>
@@ -511,17 +497,17 @@ export function BriefsClient({
             </div>
           </div>
 
-          {/* Right Mint Half (#CFE7D9): Sensitive Value (ADMIN/EDITOR) or RBAC Shield (VIEWER) */}
+          {/* Right Mint Half (#CFE7D9): Estimated Deal Value (ADMIN/EDITOR) or Active Briefs Summary (VIEWER) */}
           <div className="col-span-5 rounded-[26px] bg-[#CFE7D9] border border-black/[0.05] p-5 flex flex-col justify-between shadow-[0_2px_16px_-6px_rgba(17,18,20,0.05)]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#14532D]">
-                {canReadSensitive ? "Nilai Brief" : "RBAC Guard"}
+                {canReadSensitive ? "Nilai Brief" : "Status Aktif"}
               </span>
               <div className="size-8 rounded-full bg-white/80 flex items-center justify-center text-[#111214]">
                 {canReadSensitive ? (
-                  <ShieldCheck className="size-4" />
+                  <Wallet className="size-4" />
                 ) : (
-                  <Lock className="size-4" />
+                  <Rocket className="size-4" />
                 )}
               </div>
             </div>
@@ -538,19 +524,21 @@ export function BriefsClient({
                 </>
               ) : (
                 <>
-                  <div className="text-base font-semibold text-[#111214] leading-snug">
-                    Harga Diredaksi
+                  <div className="text-[32px] font-semibold tracking-tight text-[#111214] tabular-nums leading-none">
+                    {allGrouped.ACTIVE.length}
                   </div>
-                  <div className="text-[11px] text-[#1F2937]/75 mt-1 leading-relaxed">
-                    Field nilai deal disembunyikan oleh server untuk role VIEWER.
+                  <div className="text-[11px] text-[#1F2937]/75 mt-1.5 leading-relaxed">
+                    Brief sedang berjalan aktif
                   </div>
                 </>
               )}
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-black/[0.08] text-[11px] text-[#1F2937]/80">
-              <span>{canReadSensitive ? "Sensitif" : "Read-Only"}</span>
-              <span className="font-semibold text-[#111214]">{activeRole}</span>
+              <span>{canReadSensitive ? "Total Pipeline" : "Terkonversi"}</span>
+              <span className="font-semibold text-[#111214] tabular-nums">
+                {canReadSensitive ? `${totalBriefs} brief` : `${linkedCount} campaign`}
+              </span>
             </div>
           </div>
         </div>

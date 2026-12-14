@@ -419,11 +419,11 @@ export function UsersManagementClient({
             <span className="font-medium text-[#111214]">Manajemen User</span>
           </div>
           <h1 className="text-[32px] font-medium tracking-tight text-[#111214] leading-tight">
-            Manajemen User &amp; RBAC
+            Manajemen User
           </h1>
           <p className="text-xs text-[#6B7280]">
-            Kelola akun dashboard, role otorisasi, reset password, dan pencabutan
-            sesi aktif (berlaku maksimal 1 menit).
+            Kelola akun pengguna, peran akses, reset password, dan status aktif
+            tim.
           </p>
         </div>
         <Button

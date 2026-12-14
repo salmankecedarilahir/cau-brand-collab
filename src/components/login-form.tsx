@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,18 +64,29 @@ export function LoginForm({
   }
 
   return (
-    <div className="w-full max-w-[360px] space-y-6">
-      <div className="space-y-1.5">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F5F7] px-3 py-1 text-[11px] font-medium text-[#4B5563]">
-          <ShieldCheck className="size-3.5 text-[#111214]" />
-          Autentikasi Internal
+    <div className="w-full space-y-6">
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="size-10 rounded-2xl bg-[#111214] text-white flex items-center justify-center font-bold text-xs tracking-tight">
+            CAU
+          </div>
+          <div>
+            <div className="text-sm font-semibold text-[#111214] leading-tight">
+              Circle Anak UPN
+            </div>
+            <div className="text-xs text-[#6B7280]">
+              Brand Collaboration System
+            </div>
+          </div>
         </div>
-        <h2 className="text-2xl font-semibold tracking-tight text-[#111214]">
-          Masuk ke Workspace
-        </h2>
-        <p className="text-sm text-[#6B7280]">
-          Gunakan akun tim CAU Brand Collaboration Anda.
-        </p>
+        <div className="pt-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111214]">
+            Sign in
+          </h1>
+          <p className="text-xs text-[#6B7280] mt-1">
+            Masuk dengan akun tim Anda untuk melanjutkan.
+          </p>
+        </div>
       </div>
 
       <form onSubmit={onSubmit} className="space-y-4">

@@ -11,9 +11,6 @@ import {
   KeyRound,
   Database,
   Users,
-  ClipboardList,
-  Plus,
-  ShieldCheck,
 } from "lucide-react";
 import type { Session } from "next-auth";
 import type { Role } from "@prisma/client";
@@ -133,14 +130,11 @@ export function DesktopShell({
       icon: Users,
       permission: "user:manage",
     },
-    { label: "Roadmap DSRM", href: "/dashboard/roadmap", icon: ClipboardList },
   ];
 
   const navItems = allNavItems.filter(
     (item) => !item.permission || can(activeUser.role, item.permission)
   );
-
-  const canWriteBrief = can(activeUser.role, "brief:write");
 
   function isActive(href: string): boolean {
     return pathname === href || pathname.startsWith(href + "/");
@@ -201,37 +195,8 @@ export function DesktopShell({
             </nav>
           </div>
 
-          {/* Right: Team Role Avatars + Quick CTA + Utility Buttons + User Chip */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Compact RBAC Team Indicator */}
-            <div
-              className="hidden xl:flex items-center -space-x-2"
-              title="Sistem RBAC: Admin, Editor, Viewer"
-            >
-              <span className="size-8 rounded-full bg-[#EAEFF8] border-2 border-[#F4F5F7] text-[10px] font-bold text-[#111214] flex items-center justify-center">
-                AD
-              </span>
-              <span className="size-8 rounded-full bg-[#CFE7D9] border-2 border-[#F4F5F7] text-[10px] font-bold text-[#111214] flex items-center justify-center">
-                ED
-              </span>
-              <span className="size-8 rounded-full bg-[#E4FA7A] border-2 border-[#F4F5F7] text-[10px] font-bold text-[#111214] flex items-center justify-center">
-                VW
-              </span>
-              <span className="size-8 rounded-full bg-[#111214] border-2 border-[#F4F5F7] text-[10px] font-semibold text-white flex items-center justify-center">
-                3R
-              </span>
-            </div>
-
-            {canWriteBrief && (
-              <Link
-                href="/dashboard/briefs/new"
-                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white border border-black/[0.06] text-[13px] font-medium text-[#111214] hover:bg-[#111214] hover:text-white transition-colors shadow-[0_1px_4px_rgba(17,18,20,0.04)]"
-              >
-                <Plus className="size-3.5" />
-                <span>New Brief</span>
-              </Link>
-            )}
-
+          {/* Right: Utility Buttons + User Chip */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setPwDialogOpen(true)}
@@ -298,17 +263,6 @@ export function DesktopShell({
                   </Link>
                 );
               })}
-            </div>
-
-            <div className="flex flex-col items-center gap-2.5 pt-6">
-              <Link
-                href="/dashboard/roadmap"
-                title="Status Fondasi & Roadmap DSRM"
-                aria-label="Status Fondasi & Roadmap DSRM"
-                className="size-11 rounded-full bg-white text-[#6B7280] border border-black/[0.05] hover:text-[#111214] hover:border-black/[0.15] flex items-center justify-center transition-colors shadow-[0_1px_6px_rgba(17,18,20,0.04)]"
-              >
-                <ShieldCheck className="size-[18px]" />
-              </Link>
             </div>
           </aside>
 
